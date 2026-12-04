@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Revenue CRM</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f1faf7;--pn:#fff;--mu:#e6f2ee;--ln:#cfe3dd;--tx:#0b2a3b;--t2:#486370;--ad:#0a7d6b;--gb:#e7f9ef;--gl:#15803d;--yb:#fff5d6;--yl:#a85a00;--rb:#fde8e7;--rl:#c62828;--ac:#3DFFA0;--c2:#0891b2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1115;--pn:#131b21;--mu:#1b262d;--ln:#2a3841;--tx:#e8f1f4;--t2:#a3b5bf;--ad:#3DFFA0;--gb:#0f2b1d;--gl:#4ade80;--yb:#2d2510;--yl:#fbbf24;--rb:#301615;--rl:#f87171;--c2:#22d3ee;color-scheme:dark}}
@@ -62,13 +62,11 @@ td select{min-height:30px;padding:2px 6px;width:auto}.ac2{display:flex;gap:6px}
 @keyframes pl{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.8);opacity:.35}}
 @media(prefers-reduced-motion:reduce){.pl,.pd{animation:none}}
 .lg{display:none;position:fixed;inset:0;z-index:80;background:#0a0a0a;align-items:center;justify-content:center;padding:16px;color:#fff}.lg.on{display:flex}
-.lc{background:#131316;border:1px solid #2e2e33;border-radius:16px;padding:24px;width:100%;max-width:410px}.lc label{color:#d4d4d8}.lc input,.lc select{background:#0a0a0a;border-color:#2e2e33;color:#fff}
+.lc{background:#131316;border:1px solid #2e2e33;border-radius:16px;padding:26px;width:100%;max-width:380px}.lc label{color:#d4d4d8}.lc input,.lc select{background:#0a0a0a;border-color:#2e2e33;color:#fff}
 .tl{border-left:2px solid var(--ln);margin:14px 0 0 6px;padding-left:12px}.tl>div{margin-bottom:10px}
+.bn{padding:10px 22px;background:var(--rb);color:var(--tx);border-bottom:2px solid var(--rl);font-weight:600}
+.lc .b{background:#1c1c1f;border-color:#2e2e33;color:#fff}.lc .b.p,.lc .b[aria-pressed="true"]{background:#3DFFA0;border-color:#3DFFA0;color:#0a0a0a}.lc .gg{background:#fff;border-color:#fff;color:#0a0a0a}
 .tp{display:inline-block;background:var(--mu);border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;margin-right:6px}
-.banner{background:var(--yb);color:var(--yl);border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;font-weight:600}
-.tabs{display:flex;gap:6px;margin-bottom:14px}
-.tabs button{flex:1;min-height:36px;border-radius:8px;border:1px solid #2e2e33;background:#0a0a0a;color:#a1a1aa;font-weight:600;cursor:pointer;font-size:12px}
-.tabs button.on{background:#3DFFA0;color:#0a0a0a;border-color:#3DFFA0}
 @media(max-width:760px){.view{padding:14px}.top{padding:12px 14px}.fg{grid-template-columns:1fr}}
 </style></head><body>
 <div class="app">
@@ -77,76 +75,64 @@ td select{min-height:30px;padding:2px 6px;width:auto}.ac2{display:flex;gap:6px}
 <button class="tg" id="tg" onclick="ts()" aria-label="Collapse sidebar" aria-expanded="true"></button></div>
 <nav class="nav" id="nav"></nav><div class="ft" id="ft"></div></aside>
 <div class="main">
-<header class="top"><h1 id="ttl"></h1><div class="row"><span class="note" id="who"></span><button class="b" onclick="lm()">+ Add lead</button><button class="b p" onclick="round()">Follow-up round <span id="rc"></span></button></div></header>
-<div id="plan-bar" style="padding:0 22px"></div>
+<header class="top"><h1 id="ttl"></h1><div class="row"><span class="note" id="who"></span><button class="b" onclick="acct()">Account</button><button class="b" onclick="lm()">+ Add lead</button><button class="b p" onclick="round()">Follow-up round <span id="rc"></span></button></div></header>
+<div class="bn" id="bn" hidden></div>
 <section class="view" id="v-dash"></section>
 <section class="view" id="v-sheet">
 <div class="row" style="margin-bottom:10px"><input id="q" placeholder="Search leads…" oninput="S.f.q=this.value.toLowerCase();vSheet()" style="max-width:220px" aria-label="Search leads">
 <select id="fo" onchange="S.f.o=this.value;vSheet()" style="max-width:160px" aria-label="Filter by owner"></select>
 <select id="fh" onchange="S.f.h=this.value;vSheet()" style="max-width:150px" aria-label="Filter by health"><option value="">All health</option><option value="g">Green</option><option value="y">Yellow</option><option value="r">Red</option></select>
-<span style="flex:1"></span><button class="b ow" onclick="cl()">+ Column</button><button class="b" onclick="pm()">Paste from Excel</button><label class="b"><input type="file" hidden accept=".xlsx,.xls,.csv" onchange="imp(this.files[0]);this.value=''">Import file</label><button class="b" onclick="ex()">Export .xlsx</button><button class="b ow" onclick="rs()">Reset sample</button></div>
+<span style="flex:1"></span><button class="b ow" onclick="cl()">+ Column</button><button class="b" onclick="pm()">Paste from Excel</button><label class="b"><input type="file" hidden accept=".xlsx,.xls,.csv" onchange="imp(this.files[0]);this.value=''">Import file</label><button class="b" onclick="ex()">Export .xlsx</button></div>
 <p class="note" style="margin-bottom:10px">Tip: copy cells in Excel or Google Sheets and press Ctrl+V anywhere here, or drop a .xlsx or .csv file. Headers are matched automatically and unknown headers become new columns.</p>
 <div class="tw"><table><thead id="hd"></thead><tbody id="tb"></tbody></table></div><p class="note" id="rcnt" style="margin-top:8px"></p></section>
 <section class="view" id="v-pipe"><div class="kb" id="kb"></div></section>
 <section class="view" id="v-fu"></section><section class="view" id="v-auto"></section><section class="view" id="v-cap"></section>
 </div></div>
 <div class="ov" id="ov" onclick="if(event.target==this)cm()"><div class="md" id="md" role="dialog" aria-modal="true" aria-label="Dialog"></div></div>
-<div class="lg" id="lg"></div>
+<div class="lg on" id="lg"><span class="note" style="color:#a1a1aa">Loading…</span></div>
 <div id="tt" role="status"><span id="tm"></span><button id="tu" onclick="undo()">Undo</button></div>
 <script>
-const SUPABASE_URL = 'https://lzifuhnfmfemzbznhicg.supabase.co';
-const SUPABASE_KEY = 'sb_publishable__npveVZ_C-ISv8oe7b9SvQ_bCCIZh54';
-const sb = (window.supabase && SUPABASE_URL && SUPABASE_KEY) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
-const $=s=>document.querySelector(s),H=36e5,ST=['New Lead','Contacted','Quoted','Closed Won','Lost'],KEY='revenue_crm_v3',uid=()=>Math.random().toString(36).slice(2,9),now=()=>Date.now();
+const $=s=>document.querySelector(s),H=36e5,ST=['New Lead','Contacted','Quoted','Closed Won','Lost'],KEY='revenue_crm_v2',uid=()=>crypto.randomUUID(),now=()=>Date.now();
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=[{k:'name',l:'Name',t:'text',lock:1},{k:'owner',l:'Owner',t:'text'},{k:'phone',l:'Phone / WhatsApp',t:'text'},{k:'email',l:'Email',t:'text'},{k:'ig',l:'Instagram',t:'text'},{k:'source',l:'Source',t:'text'},{k:'stage',l:'Stage',t:'stage',lock:1},{k:'value',l:'Deal value',t:'num'},{k:'comm',l:'Comm. %',t:'num'},{k:'comm$',l:'Comm. $',t:'calc',lock:1},{k:'hrs',l:'Silent (hrs)',t:'hrs',lock:1}];
 const TPL={welcome:'Hi {name}, thanks for your interest. It’s {owner} from Revenue. When is a good time for a quick 10-minute demo?',gentle:'Hi {name}, just following up on our chat. Happy to answer any questions. Want me to set up a short demo this week?',urgent:'Hi {name}, I don’t want you to miss out. Can we lock in a quick call today or tomorrow? Just reply with a time that works.'};
-const seed=()=>[['Apex Dental Studio','Alex','Instagram','Quoted',450,15,78,9,0],['Summit Realty Group','Jordan','Excel import','Contacted',800,10,52,8,0],['Pulse Fitness Club','Taylor','Website form','New Lead',300,12,4,1,0],['ClearSkin Clinic','Alex','LinkedIn','Closed Won',600,20,12,12,10],['Horizon Properties','Jordan','Referral','Quoted',950,10,90,11,0],['Peak Athletics','Taylor','Instagram','Contacted',350,12,30,5,0],['BrightCare Medical','Alex','Website form','Closed Won',500,20,6,9,6],['Metro Supply Co.','Jordan','LinkedIn','Lost',400,10,200,13,0],['Prime Auto Group','Taylor','Referral','Closed Won',700,12,5,7,4],['Glow Beauty Lounge','Alex','Instagram','Closed Won',250,20,3,6,3],['Studio Interior Co.','Jordan','Website form','Closed Won',1200,10,2,4,1],['Vibe Boutique','Taylor','Instagram','Contacted',280,12,60,2,0]].map(([name,owner,source,stage,value,comm,h,cd,wd],i)=>({id:uid(),name,owner,source,stage,value,comm,touch:now()-h*H,created:now()-cd*24*H,wonAt:wd?now()-wd*24*H:undefined,phone:'1555010'+(100+i),email:'lead'+(i+1)+'@example.com',ig:'',log:[{t:now()-(h+2)*H,type:i%2?'WhatsApp':'Call',note:'Intro conversation',by:owner}]}));
-const fresh=()=>({cols:BASE.map(c=>({...c})),rows:seed(),cfg:{y:48,r:72,pop:true,wel:true,ch:'wa',subj:'Quick follow-up',tpl:{...TPL}},side:innerWidth<760,view:'dash',rng:14,me:null,workspace:null,users:[{name:'Workspace Owner',role:'owner',pin:'1234'},{name:'Alex',role:'staff',pin:'0000'},{name:'Jordan',role:'staff',pin:'0000'}],f:{q:'',o:'',h:''},authMode:'login',otpSent:false,authMsg:''});
-let S,UN=null,FU=null,TT,DR=0,SYNC_TIMER=null;
-
-function load(){try{const p=JSON.parse(localStorage.getItem(KEY));if(p&&p.rows&&p.cols)return{...fresh(),...p,f:{q:'',o:'',h:''}}}catch(x){}return fresh()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({cols:S.cols,rows:S.rows,cfg:S.cfg,side:S.side,view:S.view,rng:S.rng,users:S.users,workspace:S.workspace}))}catch(x){}}
-function scheduleSync(){if(!sb||!S.workspace||!S.workspace.id||!canWrite())return;clearTimeout(SYNC_TIMER);SYNC_TIMER=setTimeout(syncToSupabase,500)}
-
+const SB_URL='https://lzifuhnfmfemzbznhicg.supabase.co',SB_KEY='sb_publishable__npveVZ_C-ISv8oe7b9SvQ_bCCIZh54',SITE_URL='';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const DEFCFG=()=>({y:48,r:72,pop:true,wel:true,ch:'wa',subj:'Quick follow-up',tpl:{...TPL}}),UIK='revenue_ui';
+let S={cols:BASE.map(c=>({...c})),rows:[],cfg:DEFCFG(),side:innerWidth<760,view:'dash',rng:14,f:{q:'',o:'',h:''}},WS=null,RO=0,SNAP={},SSNAP='',UN=null,FU=null,TT,DR=0,SY,LT='pw',CE='',OPENING=0,NT=0;
+try{const u=JSON.parse(localStorage.getItem(UIK));if(u)Object.assign(S,{view:u.view||'dash',rng:u.rng||14,side:!!u.side})}catch(x){}
+const iso=t=>new Date(t).toISOString();
+function toDb(r){const x={};S.cols.forEach(c=>{if(c.k.startsWith('c_'))x[c.k]=r[c.k]??''});return{id:r.id,workspace_id:WS.id,name:r.name||'',phone:r.phone||'',email:r.email||'',ig:r.ig||'',owner_name:r.owner||'Unassigned',source:r.source||'',stage:r.stage,value:+r.value||0,comm_pct:+r.comm||0,last_touch:iso(r.touch),won_at:r.wonAt?iso(r.wonAt):null,extra:x,created_at:iso(r.created||now())}}
+function fromDb(d,a){return{id:d.id,name:d.name,phone:d.phone||'',email:d.email||'',ig:d.ig||'',owner:d.owner_name||'Unassigned',source:d.source||'',stage:d.stage,value:+d.value,comm:+d.comm_pct,touch:+new Date(d.last_touch),created:+new Date(d.created_at),wonAt:d.won_at?+new Date(d.won_at):undefined,log:(a||[]).map(x=>({t:+new Date(x.created_at),type:x.kind,note:x.note||'',by:x.by_name||'',_s:1})),...(d.extra||{})}}
+const setj=()=>({cfg:S.cfg,labels:Object.fromEntries(S.cols.filter(c=>!c.k.startsWith('c_')).map(c=>[c.k,c.l])),custom:S.cols.filter(c=>c.k.startsWith('c_')).map(c=>({k:c.k,l:c.l,t:c.t}))});
+const dirty=()=>S.rows.length!=Object.keys(SNAP).length||S.rows.some(r=>SNAP[r.id]!==JSON.stringify(toDb(r)));
+function save(){try{localStorage.setItem(UIK,JSON.stringify({view:S.view,rng:S.rng,side:S.side}))}catch(x){}
+if(!WS)return;if(RO){if(dirty()&&now()-NT>4000){NT=now();toast('Your trial has ended, so changes are not saved.')}return}
+clearTimeout(SY);SY=setTimeout(sync,600)}
+async function sync(){if(!WS||RO)return;const up=[],ac=[],jn={};
+S.rows.forEach(r=>{const d=toDb(r),j=JSON.stringify(d);jn[r.id]=j;if(SNAP[r.id]!==j)up.push(d);(r.log||[]).forEach(x=>{if(!x._s)ac.push({x,row:{workspace_id:WS.id,lead_id:r.id,kind:x.type,note:x.note,by_name:x.by,created_at:iso(x.t)}})})});
+const gone=Object.keys(SNAP).filter(id=>!jn[id]);
+try{if(up.length){const r=await sb.from('leads').upsert(up);if(r.error)throw r.error}
+if(ac.length){const r=await sb.from('activities').insert(ac.map(a=>a.row));if(r.error)throw r.error;ac.forEach(a=>a.x._s=1)}
+if(gone.length){const r=await sb.from('leads').delete().in('id',gone);if(r.error)throw r.error}
+SNAP=jn;const st=JSON.stringify(setj());if(st!==SSNAP){const r=await sb.from('settings').upsert({workspace_id:WS.id,data:setj()});if(r.error)throw r.error;SSNAP=st}}
+catch(x){toast('Couldn’t save to the cloud. Check your connection.');console.error(x)}}
 const hrs=r=>Math.max(0,(now()-r.touch)/H),act=r=>r.stage!='Closed Won'&&r.stage!='Lost';
 const hl=r=>r.stage=='Closed Won'?'g':r.stage=='Lost'?'r':hrs(r)>=S.cfg.r?'r':hrs(r)>=S.cfg.y?'y':'g';
 const lab=r=>r.stage=='Closed Won'?'Won':r.stage=='Lost'?'Lost':{g:'Active',y:'Follow up',r:'Overdue'}[hl(r)];
 const cm$=r=>(+r.value||0)*(+r.comm||0)/100,fm=n=>'$'+Math.round(n).toLocaleString(),su=(a,f)=>a.reduce((s,r)=>s+f(r),0);
 const queue=()=>R().filter(r=>act(r)&&hl(r)!='g').sort((a,b)=>a.touch-b.touch);
-const own=()=>!S.me||S.me.role=='owner',R=()=>own()?S.rows:S.rows.filter(r=>r.owner==S.me.name),owners=()=>[...new Set(R().map(r=>r.owner||'Unassigned'))],TY=['Call','WhatsApp','Email','Instagram','Meeting','Note'],ago=t=>{const m=(now()-t)/6e4;return m<60?Math.max(1,Math.round(m))+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'},dk=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d},fd=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const own=()=>true,R=()=>S.rows,owners=()=>[...new Set(R().map(r=>r.owner||'Unassigned'))],TY=['Call','WhatsApp','Email','Instagram','Meeting','Note'],ago=t=>{const m=(now()-t)/6e4;return m<60?Math.max(1,Math.round(m))+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'},dk=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d},fd=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const ic=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const NAV=[['dash','Dashboard','M3 12l9-8 9 8M5 10v10h14V10'],['sheet','Lead sheet','M3 5h18v14H3zM3 10h18M9 5v14'],['pipe','Pipeline','M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v6h-4z'],['fu','Follow-ups','M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z'],['auto','Automations','M13 2L4 14h7l-1 8 9-12h-7z'],['cap','Lead capture','M12 5v14M5 12h14']];
 const V={dash:vDash,sheet:vSheet,pipe:vPipe,fu:vFu,auto:vAuto,cap:vCap};
-
-function trialInfo(){
-  const ws=S.workspace;
-  if(!ws)return{status:'trial',daysLeft:30,expired:false,plan:'Trial'};
-  const status=(ws.plan_status||'trial').toLowerCase();
-  const plan=ws.plan_name||(status=='active'?'Active Plan':'30-Day Trial');
-  if(status=='active'||status=='paid')return{status:'active',daysLeft:null,expired:false,plan};
-  const end=ws.trial_ends_at?new Date(ws.trial_ends_at).getTime():(ws.created_at?new Date(ws.created_at).getTime()+30*864e5:now()+30*864e5);
-  const daysLeft=Math.ceil((end-now())/864e5);
-  return{status,daysLeft,expired:daysLeft<=0,plan};
-}
-function canWrite(){const t=trialInfo();if(t.expired&&t.status!='active'){toast('Your 30-day trial ended. View-only until upgraded.');return false}return true}
-function renderPlanBanner(){
-  const t=trialInfo(),el=$('#plan-bar');
-  if(!S.me||!el){if(el)el.innerHTML='';return}
-  if(t.status=='active')el.innerHTML='';
-  else if(t.expired)el.innerHTML=`<div class="banner">30-day trial ended — your workspace is read-only. Contact support or activate your plan in Supabase workspaces to resume editing.</div>`;
-  else el.innerHTML=`<div class="banner">${e(t.plan)} · ${Math.max(0,t.daysLeft)} day${t.daysLeft==1?'':'s'} remaining in trial.</div>`;
-}
-
 function go(v){if(v=='auto'&&!own())v='dash';S.view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id=='v-'+v));$('#ttl').textContent=NAV.find(n=>n[0]==v)[1];ren()}
 function ts(){S.side=!S.side;chrome();save()}
 function fix(){S.rows.forEach(r=>{if(!r.created)r.created=r.touch;if(!r.log)r.log=[];if(r.stage=='Closed Won'){if(!r.wonAt)r.wonAt=now()}else delete r.wonAt})}
-function ren(){fix();chrome();renderPlanBanner();V[S.view]();save();scheduleSync()}
+function ren(){fix();chrome();V[S.view]();save()}
 function chrome(){const Q=queue(),W=R().filter(r=>r.stage=='Closed Won'),t=$('#tg');$('#side').classList.toggle('c',S.side);t.setAttribute('aria-expanded',String(!S.side));t.setAttribute('aria-label',S.side?'Expand sidebar':'Collapse sidebar');t.innerHTML=ic(S.side?'M9 6l6 6-6 6':'M15 6l-6 6 6 6');
 $('#nav').innerHTML=NAV.filter(n=>own()||n[0]!='auto').map(n=>`<button class="nv${S.view==n[0]?' on':''}" onclick="go('${n[0]}')" title="${n[1]}">${ic(n[2])}<span class="lbl">${n[1]}</span>${n[0]=='fu'&&Q.length?`<span class="bd">${Q.length}</span>`:''}</button>`).join('')+`<button class="nv" onclick="so()" title="Sign out">${ic('M9 21H5V3h4M16 17l5-5-5-5M21 12H9')}<span class="lbl">Sign out</span></button>`;
-$('#ft').innerHTML=`<div><span>Pipeline</span><b>${fm(su(R().filter(act),r=>+r.value||0))}</b></div><div><span>Won</span><b>${fm(su(W,r=>+r.value||0))}</b></div><div><span>Commission</span><b>${fm(su(W,cm$))}</b></div><div><span>Leads</span><b>${R().length}</b></div>`;$('#rc').textContent=Q.length?'('+Q.length+')':'';$('#who').textContent=(S.me?.name||'User')+' · '+(own()?'Owner':'Staff');document.querySelectorAll('.ow').forEach(x=>x.hidden=!own())}
-
+$('#ft').innerHTML=`<div><span>Pipeline</span><b>${fm(su(R().filter(act),r=>+r.value||0))}</b></div><div><span>Won</span><b>${fm(su(W,r=>+r.value||0))}</b></div><div><span>Commission</span><b>${fm(su(W,cm$))}</b></div><div><span>Leads</span><b>${R().length}</b></div>`;$('#rc').textContent=Q.length?'('+Q.length+')':'';$('#who').textContent=WS.email+' · '+planTxt();const b=$('#bn');b.hidden=!RO;b.innerHTML=RO?'Your trial has ended, so changes are not saved. '+(SITE_URL?`<a href="${SITE_URL}/#pricing" style="color:inherit;text-decoration:underline">See plans</a>`:'Contact us to activate your plan.'):''}
 function lc(v,lb,u){const W=560,Ht=230,l=50,r=14,t=14,b=28,iw=W-l-r,ih=Ht-t-b,top=Math.max(1,...v),X=i=>l+iw*i/Math.max(1,v.length-1),Y=x=>t+ih*(1-x/top),P=v.map((x,i)=>[X(i),Y(x)]),ln=P.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(''),st=Math.ceil(lb.length/7),z=P[P.length-1];
 return`<svg class="ch" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${u} over time, now ${fm(v[v.length-1])}"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ad);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--ad);stop-opacity:0"/></linearGradient></defs>${[0,1,2,3].map(i=>{const y=Y(top*i/3);return`<line class="gl" x1="${l}" x2="${W-r}" y1="${y}" y2="${y}"/><text x="${l-6}" y="${y+4}" text-anchor="end">${fm(top*i/3)}</text>`}).join('')}<path d="${ln}L${z[0]} ${t+ih}L${l} ${t+ih}Z" fill="url(#ga)"/><path d="${ln}" fill="none" stroke="var(--ad)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${P.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i==P.length-1?5:3}" fill="var(--ad)"${i==P.length-1?' class="pd"':''}><title>${lb[i]}: ${fm(v[i])}</title></circle>`).join('')}${lb.map((x,i)=>(lb.length-1-i)%st==0?`<text x="${X(i)}" y="${Ht-8}" text-anchor="middle">${x}</text>`:'').join('')}</svg>`}
 function bc(v,lb,u){const W=560,Ht=230,l=34,r=14,t=14,b=28,iw=W-l-r,ih=Ht-t-b,top=Math.max(3,...v),w=iw/v.length,Y=x=>t+ih*(1-x/top),st=Math.ceil(lb.length/7);
@@ -171,28 +157,26 @@ $('#fo').innerHTML='<option value="">All owners</option>'+o.map(x=>`<option${x==
 $('#hd').innerHTML=`<tr>${S.cols.map(c=>`<th><span class="ce" contenteditable spellcheck="false" onblur="rn('${c.k}',this.innerText)">${e(c.l)}</span>${c.lock||!own()?'':`<button class="x" aria-label="Delete column ${e(c.l)}" onclick="dc('${c.k}')">×</button>`}</th>`).join('')}<th>Actions</th></tr>`;
 $('#tb').innerHTML=X.map(r=>`<tr class="${hl(r)}">${S.cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}<td><div class="ac2"><button class="b s" onclick="fup('${r.id}')">Follow up</button><button class="b s" onclick="lgm('${r.id}')">Log${r.log&&r.log.length?' ('+r.log.length+')':''}</button><button class="b s" onclick="lm('${r.id}')">Edit</button><button class="b s" onclick="dr('${r.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="99">No leads match. Add one, paste from Excel, or import a file.</td></tr>';
 $('#rcnt').textContent=`${X.length} of ${R().length} leads · click any cell to edit, press Enter to save`}
-
-function ed(id,k,v){if(!canWrite()){ren();return}const r=S.rows.find(x=>x.id==id),c=S.cols.find(x=>x.k==k);if(!r)return;v=String(v).trim();
+function ed(id,k,v){const r=S.rows.find(x=>x.id==id),c=S.cols.find(x=>x.k==k);if(!r)return;v=String(v).trim();
 if(k=='hrs')r.touch=now()-(parseFloat(v)||0)*H;else if(k=='stage'){r.stage=v;if(v=='Closed Won')r.touch=now()}else if(c&&c.t=='num')r[k]=parseFloat(v.replace(/[^0-9.\-]/g,''))||0;else if(k=='name'&&!v)return;else r[k]=v;
-DR=1;save();scheduleSync();setTimeout(()=>{const a=document.activeElement;if(DR&&!(a&&a.classList.contains('ce'))){DR=0;ren()}},0)}
-function rn(k,v){if(!canWrite())return;const c=S.cols.find(x=>x.k==k);v=v.trim();if(c&&v)c.l=v;save();scheduleSync()}
+DR=1;save();setTimeout(()=>{const a=document.activeElement;if(DR&&!(a&&a.classList.contains('ce'))){DR=0;ren()}},0)}
+function rn(k,v){const c=S.cols.find(x=>x.k==k);v=v.trim();if(c&&v)c.l=v;save()}
 function snap(m){UN=JSON.stringify({cols:S.cols,rows:S.rows});toast(m,1)}
-function undo(){if(!UN||!canWrite())return;const o=JSON.parse(UN);S.cols=o.cols;S.rows=o.rows;UN=null;toast('Restored');ren()}
+function undo(){if(!UN)return;const o=JSON.parse(UN);S.cols=o.cols;S.rows=o.rows;UN=null;toast('Restored');ren()}
 function toast(m,u){$('#tm').textContent=m;$('#tu').style.display=u?'':'none';$('#tt').classList.add('on');clearTimeout(TT);TT=setTimeout(()=>$('#tt').classList.remove('on'),6000)}
-function dr(id){if(!canWrite())return;snap('Lead deleted');S.rows=S.rows.filter(r=>r.id!=id);ren()}
-function dc(k){if(!canWrite())return;snap('Column deleted');S.cols=S.cols.filter(c=>c.k!=k);S.rows.forEach(r=>delete r[k]);ren()}
-function rs(){if(!canWrite())return;snap('Sample data restored');S.cols=BASE.map(c=>({...c}));S.rows=seed();ren()}
+function dr(id){snap('Lead deleted');S.rows=S.rows.filter(r=>r.id!=id);ren()}
+function dc(k){snap('Column deleted');S.cols=S.cols.filter(c=>c.k!=k);S.rows.forEach(r=>delete r[k]);ren()}
 function md(h){$('#md').innerHTML=h;$('#ov').classList.add('on');setTimeout(()=>{const f=$('#md input,#md textarea');f&&f.focus()},0)}
 function cm(){$('#ov').classList.remove('on');FU=null}
-function cl(){if(!canWrite())return;md(`<h2>Add column</h2><form onsubmit="ac(event)"><label class="fl">Column name<input id="cn" required placeholder="e.g. City, Service, Notes"></label><div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" class="b" onclick="cm()">Cancel</button><button class="b p">Add column</button></div></form>`)}
-function ac(ev){ev.preventDefault();if(!canWrite())return;const l=$('#cn').value.trim();if(l)S.cols.push({k:'c_'+uid(),l,t:'text'});cm();ren()}
-function ff(r){const d=own()?(S.rows[0]||{}).owner||'':S.me.name;return S.cols.filter(c=>c.t!='calc'&&c.t!='hrs').map(c=>c.t=='stage'?`<label>${e(c.l)}<select name="${c.k}">${ST.map(s=>`<option${r&&r.stage==s?' selected':''}>${s}</option>`).join('')}</select></label>`:`<label>${e(c.l)}<input name="${c.k}" type="${c.t=='num'?'number':'text'}" step="any" value="${e(r?r[c.k]:{comm:15,value:300,source:'Manual',owner:d}[c.k]??'')}"${c.k=='name'?' required':''}></label>`).join('')}
+function cl(){md(`<h2>Add column</h2><form onsubmit="ac(event)"><label class="fl">Column name<input id="cn" required placeholder="e.g. City, Service, Notes"></label><div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" class="b" onclick="cm()">Cancel</button><button class="b p">Add column</button></div></form>`)}
+function ac(ev){ev.preventDefault();const l=$('#cn').value.trim();if(l)S.cols.push({k:'c_'+uid(),l,t:'text'});cm();ren()}
+function ff(r){const d=(S.rows[0]||{}).owner||WS.nm;return S.cols.filter(c=>c.t!='calc'&&c.t!='hrs').map(c=>c.t=='stage'?`<label>${e(c.l)}<select name="${c.k}">${ST.map(s=>`<option${r&&r.stage==s?' selected':''}>${s}</option>`).join('')}</select></label>`:`<label>${e(c.l)}<input name="${c.k}" type="${c.t=='num'?'number':'text'}" step="any" value="${e(r?r[c.k]:{comm:15,value:300,source:'Manual',owner:d}[c.k]??'')}"${c.k=='name'?' required':''}></label>`).join('')}
 function lm(id){const r=id?S.rows.find(x=>x.id==id):null;md(`<h2>${r?'Edit lead':'Add lead'}</h2><form onsubmit="sl(event,'${id||''}')"><div class="fg">${ff(r)}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="b" onclick="cm()">Cancel</button><button class="b p">${r?'Save lead':'Add lead'}</button></div></form>`)}
-function sl(ev,id){ev.preventDefault();if(!canWrite())return;const f=new FormData(ev.target),o={};S.cols.forEach(c=>{if(f.has(c.k)){const v=f.get(c.k);o[c.k]=c.t=='num'?parseFloat(v)||0:String(v).trim()}});o.owner=own()?o.owner||'Unassigned':S.me.name;let r;
+function sl(ev,id){ev.preventDefault();const f=new FormData(ev.target),o={};S.cols.forEach(c=>{if(f.has(c.k)){const v=f.get(c.k);o[c.k]=c.t=='num'?parseFloat(v)||0:String(v).trim()}});o.owner=o.owner||WS.nm;let r;
 if(id){r=S.rows.find(x=>x.id==id);Object.assign(r,o)}else{r={id:uid(),touch:now(),created:now(),log:[],...o};S.rows.unshift(r)}
 cm();ren();toast(id?'Lead saved':'Lead added');if(!id&&S.cfg.wel)setTimeout(()=>fup(r.id,'welcome'),300)}
 function vPipe(){$('#kb').innerHTML=ST.map(s=>{const a=R().filter(r=>r.stage==s);return`<div class="col" ondragover="event.preventDefault()" ondrop="dp(event,'${s}')"><h2>${s} <span class="note">${a.length} · ${fm(su(a,r=>+r.value||0))}</span></h2>${a.map(r=>`<button class="cd ${hl(r)}" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${r.id}')" onclick="lm('${r.id}')"><b>${e(r.name)}</b><div class="note">${e(r.owner)} · ${fm(r.value)} · ${Math.round(hrs(r))}h silent</div></button>`).join('')}</div>`}).join('')}
-function dp(ev,s){ev.preventDefault();if(!canWrite())return;const r=S.rows.find(x=>x.id==ev.dataTransfer.getData('text/plain'));if(r){r.stage=s;r.touch=now();ren()}}
+function dp(ev,s){ev.preventDefault();const r=S.rows.find(x=>x.id==ev.dataTransfer.getData('text/plain'));if(r){r.stage=s;r.touch=now();ren()}}
 function vFu(){const Q=queue();$('#v-fu').innerHTML=`<div class="card" style="margin-bottom:12px">Leads that go quiet turn <b>Yellow</b> after ${S.cfg.y}h and <b>Red</b> after ${S.cfg.r}h. Sending a follow-up resets the timer to 0h.</div><div class="tw"><table><thead><tr><th>Lead</th><th>Owner</th><th>Silent</th><th>Status</th><th>Send</th></tr></thead><tbody>${Q.map(r=>`<tr class="${hl(r)}"><td><b>${e(r.name)}</b></td><td>${e(r.owner)}</td><td>${Math.round(hrs(r))}h</td><td><b class="hp" style="margin:0">${lab(r)}</b></td><td><button class="b s" onclick="fup('${r.id}')">Follow up</button></td></tr>`).join('')||'<tr><td colspan="5">Everyone is up to date. Nice work.</td></tr>'}</tbody></table></div>`}
 const fn=r=>((r.name||'').replace(/^(dr|mr|mrs|ms)\.?\s+/i,'').split(/[\s(]/)[0])||'there',mg=(r,t)=>S.cfg.tpl[t].replace(/{name}/g,fn(r)).replace(/{owner}/g,r.owner&&r.owner!='Unassigned'?r.owner:'our team'),CH={wa:'WhatsApp',em:'Email',ig:'Instagram'};
 function round(){const q=queue().map(r=>r.id);q.length?fup(q[0],null,q):toast('No follow-ups due. Everyone is up to date.')}
@@ -207,198 +191,49 @@ function lk(){const r=S.rows.find(x=>x.id==FU.id),m=encodeURIComponent(FU.m),a=$
 function sd(ev){const r=S.rows.find(x=>x.id==FU.id),need={wa:r.phone,em:r.email,ig:r.ig}[FU.ch];if(!need){ev.preventDefault();toast('Add '+{wa:'a phone number',em:'an email',ig:'an Instagram handle'}[FU.ch]+' for this lead first');return}
 if(FU.ch=='ig')try{navigator.clipboard.writeText(FU.m);toast('Message copied. Paste it into the chat.')}catch(x){}
 setTimeout(()=>dn(1),80)}
-function dn(s){if(!canWrite())return;const r=S.rows.find(x=>x.id==FU.id),q=FU.q,i=q?q.indexOf(FU.id):-1;r.touch=now();(r.log=r.log||[]).push({t:now(),type:s?CH[FU.ch]:'Note',note:s?FU.m:'Marked as contacted',by:S.me.name});ren();if(i>=0&&i<q.length-1)fup(q[i+1],null,q);else{cm();toast('Timer reset. Lead marked as contacted.')}}
+function dn(s){const r=S.rows.find(x=>x.id==FU.id),q=FU.q,i=q?q.indexOf(FU.id):-1;r.touch=now();(r.log=r.log||[]).push({t:now(),type:s?CH[FU.ch]:'Note',note:s?FU.m:'Marked as contacted',by:WS.nm});ren();if(i>=0&&i<q.length-1)fup(q[i+1],null,q);else{cm();toast('Timer reset. Lead marked as contacted.')}}
 function lgm(id){const r=S.rows.find(x=>x.id==id);if(!r)return;md(`<h2>Activity log: ${e(r.name)}</h2><form onsubmit="la(event,'${id}')"><div class="row"><select name="t" style="width:auto" aria-label="Activity type">${TY.map(t=>`<option>${t}</option>`).join('')}</select><span class="note">Logging an activity resets the silence timer.</span></div><label class="fl" style="margin-top:8px">What happened?<textarea name="n" style="min-height:70px" required placeholder="e.g. Called, wants a demo on Friday"></textarea></label><div class="row" style="margin-top:10px;justify-content:flex-end"><button type="button" class="b" onclick="cm()">Close</button><button class="b p">Log activity</button></div></form><div class="tl">${(r.log||[]).slice().reverse().map(x=>`<div><span class="tp">${e(x.type)}</span><b>${e(x.by||'')}</b> <span class="note">· ${ago(x.t)}</span><div>${e(x.note)}</div></div>`).join('')||'<p class="note">No activity yet.</p>'}</div>`)}
-function la(ev,id){ev.preventDefault();if(!canWrite())return;const r=S.rows.find(x=>x.id==id),f=new FormData(ev.target);(r.log=r.log||[]).push({t:now(),type:f.get('t'),note:String(f.get('n')).trim(),by:S.me.name});r.touch=now();ren();lgm(id);toast('Activity logged')}
-
-/* --- SUPABASE AUTH & WORKSPACE --- */
-function showLogin(){
-  const x=$('#lg');
-  x.classList.toggle('on',!S.me);
-  if(S.me)return;
-  const m=S.authMode||'login';
-  x.innerHTML=`<div class="lc">
-    <div class="brand" style="margin-bottom:14px">${$('.brand svg').outerHTML}<b>Revenue</b></div>
-    <h2 style="font-size:18px;margin-bottom:10px">Sign in to your workspace</h2>
-    <button type="button" class="b p" style="width:100%;margin-bottom:12px" onclick="signInGoogle()">Continue with Google</button>
-    <div class="tabs">
-      <button type="button" class="${m=='login'?'on':''}" onclick="S.authMode='login';S.authMsg='';showLogin()">Password</button>
-      <button type="button" class="${m=='signup'?'on':''}" onclick="S.authMode='signup';S.authMsg='';showLogin()">Create account</button>
-      <button type="button" class="${m=='otp'?'on':''}" onclick="S.authMode='otp';S.authMsg='';showLogin()">Email code</button>
-    </div>
-    ${m=='login'?`<form onsubmit="signInPassword(event)">
-      <div class="fl" style="gap:10px">
-        <label class="fl">Email<input id="ae" type="email" required placeholder="you@company.com"></label>
-        <label class="fl">Password<input id="ap" type="password" required placeholder="••••••••"></label>
-      </div>
-      <button class="b" style="width:100%;margin-top:12px">Sign in</button>
-    </form>`:''}
-    ${m=='signup'?`<form onsubmit="signUpPassword(event)">
-      <div class="fl" style="gap:10px">
-        <label class="fl">Company / Workspace name<input id="aw" type="text" placeholder="e.g. Acme Sales"></label>
-        <label class="fl">Email<input id="ae" type="email" required placeholder="you@company.com"></label>
-        <label class="fl">Password<input id="ap" type="password" minlength="6" required placeholder="At least 6 characters"></label>
-      </div>
-      <button class="b" style="width:100%;margin-top:12px">Start 30-day trial</button>
-    </form>`:''}
-    ${m=='otp'?`<form onsubmit="sendOtpCode(event)">
-      <div class="fl" style="gap:10px">
-        <label class="fl">Email<input id="ae" type="email" required placeholder="you@company.com"></label>
-      </div>
-      <button class="b" style="width:100%;margin-top:12px">${S.otpSent?'Resend code':'Send login code'}</button>
-    </form>
-    ${S.otpSent?`<form onsubmit="verifyOtpCode(event)" style="margin-top:12px">
-      <label class="fl">6-digit code from email<input id="aotp" type="text" inputmode="numeric" required placeholder="123456"></label>
-      <button class="b p" style="width:100%;margin-top:10px">Verify & open CRM</button>
-    </form>`:''}`:''}
-    <p id="le" role="alert" style="color:#fca5a5;min-height:20px;margin-top:10px;font-size:12px">${e(S.authMsg||'')}</p>
-  </div>`;
-}
-
-async function signInGoogle(){
-  if(!sb){S.authMsg='Supabase client not loaded.';showLogin();return}
-  S.authMsg='';
-  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-  if(error){S.authMsg=error.message;showLogin()}
-}
-async function signInPassword(ev){
-  ev.preventDefault();if(!sb)return;
-  const email=$('#ae').value.trim(),password=$('#ap').value;
-  const {data,error}=await sb.auth.signInWithPassword({email,password});
-  if(error){S.authMsg=error.message;showLogin();return}
-  if(data.user)await handleAuthedUser(data.user);
-}
-async function signUpPassword(ev){
-  ev.preventDefault();if(!sb)return;
-  const wsName=($('#aw')&&$('#aw').value.trim())||'';
-  const email=$('#ae').value.trim(),password=$('#ap').value;
-  const {data,error}=await sb.auth.signUp({email,password,options:{data:{workspace_name:wsName||email.split('@')[0]+' CRM'}}});
-  if(error){S.authMsg=error.message;showLogin();return}
-  if(data.session&&data.user){await handleAuthedUser(data.user,wsName)}
-  else{S.authMsg='Check your email to confirm your account, then sign in.';showLogin()}
-}
-async function sendOtpCode(ev){
-  ev.preventDefault();if(!sb)return;
-  const email=$('#ae').value.trim();
-  S.otpEmail=email;
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
-  if(error){S.authMsg=error.message;showLogin();return}
-  S.otpSent=true;S.authMsg='Login code sent to '+email+'.';showLogin();
-}
-async function verifyOtpCode(ev){
-  ev.preventDefault();if(!sb)return;
-  const token=$('#aotp').value.trim(),email=S.otpEmail||($('#ae')&&$('#ae').value.trim());
-  const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});
-  if(error){S.authMsg=error.message;showLogin();return}
-  if(data.user)await handleAuthedUser(data.user);
-}
-
-async function handleAuthedUser(user,preferredName){
-  const display=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||(user.email||'').split('@')[0]||'Owner';
-  S.me={id:user.id,email:user.email,name:display,role:'owner'};
-  if(sb){
-    try{
-      let {data:ws}=await sb.from('workspaces').select('*').eq('owner_id',user.id).maybeSingle();
-      if(!ws){
-        const {data:byUser}=await sb.from('workspaces').select('*').eq('user_id',user.id).maybeSingle();
-        ws=byUser||null;
-      }
-      if(!ws){
-        const payload={owner_id:user.id,name:preferredName||(display+"'s Workspace"),plan_status:'trial',plan_name:'30-Day Trial',trial_ends_at:new Date(Date.now()+30*864e5).toISOString()};
-        const ins=await sb.from('workspaces').insert(payload).select().maybeSingle();
-        if(!ins.error&&ins.data)ws=ins.data;
-        else{
-          const rpc=await sb.rpc('create_workspace_for_user',{p_name:payload.name});
-          if(!rpc.error&&rpc.data)ws=Array.isArray(rpc.data)?rpc.data[0]:rpc.data;
-        }
-      }
-      S.workspace=ws||{id:user.id,name:display+"'s Workspace",plan_status:'trial',plan_name:'30-Day Trial'};
-      await loadWorkspaceLeads();
-    }catch(err){
-      S.workspace=S.workspace||{id:user.id,name:display+"'s Workspace",plan_status:'trial'};
-    }
-  }
-  save();showLogin();go(S.view in V?S.view:'dash');popQ();
-}
-
-async function loadWorkspaceLeads(){
-  if(!sb||!S.workspace||!S.workspace.id)return;
-  try{
-    const {data,error}=await sb.from('leads').select('*').eq('workspace_id',S.workspace.id).order('created_at',{ascending:false});
-    if(!error&&Array.isArray(data)){
-      S.rows=data.map(row=>({
-        id:row.id||uid(),
-        name:row.name||'',
-        owner:row.owner||S.me?.name||'Owner',
-        phone:row.phone||'',
-        email:row.email||'',
-        ig:row.ig||row.instagram||'',
-        source:row.source||'Manual',
-        stage:row.stage||'New Lead',
-        value:+(row.value||row.deal_value||0),
-        comm:+(row.comm||row.commission_pct||15),
-        touch:row.last_touch?new Date(row.last_touch).getTime():(row.touch||now()),
-        created:row.created_at?new Date(row.created_at).getTime():(row.created||now()),
-        wonAt:row.won_at?new Date(row.won_at).getTime():row.wonAt,
-        log:Array.isArray(row.activity_log)?row.activity_log:(row.log||[])
-      }));
-    }
-  }catch(x){}
-}
-
-async function syncToSupabase(){
-  if(!sb||!S.workspace||!S.workspace.id||!canWrite())return;
-  try{
-    const payload=S.rows.map(r=>({
-      id:r.id,
-      workspace_id:S.workspace.id,
-      name:r.name||'',
-      owner:r.owner||'',
-      phone:r.phone||'',
-      email:r.email||'',
-      ig:r.ig||'',
-      source:r.source||'',
-      stage:r.stage||'New Lead',
-      value:+(r.value||0),
-      comm:+(r.comm||0),
-      last_touch:new Date(r.touch||now()).toISOString(),
-      created_at:new Date(r.created||now()).toISOString(),
-      won_at:r.wonAt?new Date(r.wonAt).toISOString():null,
-      activity_log:r.log||[]
-    }));
-    if(payload.length){
-      await sb.from('leads').upsert(payload,{onConflict:'id'});
-    }
-  }catch(x){}
-}
-
-async function so(){
-  cm();
-  if(sb)try{await sb.auth.signOut()}catch(x){}
-  S.me=null;S.workspace=null;save();showLogin();
-}
-function popQ(){if(!S.cfg.pop)return;const q=queue().map(r=>r.id);if(q.length)setTimeout(()=>{if(S.me&&!FU&&!$('#ov').classList.contains('on'))fup(q[0],null,q)},900)}
-
-function tmv(){return`<div class="card" style="margin-top:14px"><h2>Workspace & Team</h2><p class="note" style="margin-bottom:8px">Signed in as <b>${e(S.me?.email||S.me?.name||'')}</b> · Workspace: <b>${e(S.workspace?.name||'Default')}</b> · Status: <b>${e(trialInfo().plan)}</b></p><div class="tw"><table><thead><tr><th>Name</th><th>Role</th><th>PIN</th><th></th></tr></thead><tbody>${S.users.map((u,i)=>`<tr><td>${e(u.name)}</td><td>${u.role=='owner'?'Owner (sees everything)':'Staff (own leads only)'}</td><td><input value="${e(u.pin)}" aria-label="PIN for ${e(u.name)}" style="width:90px;min-height:30px" oninput="S.users[${i}].pin=this.value;save()"></td><td>${u.role=='owner'?'':`<button class="b s" onclick="ru(${i})">Remove</button>`}</td></tr>`).join('')}</tbody></table></div><form class="row" style="margin-top:10px" onsubmit="au(event)"><input name="n" placeholder="New team member" required style="max-width:200px" aria-label="Name"><input name="p" placeholder="PIN" required style="max-width:100px" aria-label="PIN"><button class="b p">Add member</button></form></div>`}
-function au(ev){ev.preventDefault();const f=new FormData(ev.target),n=String(f.get('n')).trim();if(n&&!S.users.some(u=>u.name.toLowerCase()==n.toLowerCase())){S.users.push({name:n,role:'staff',pin:String(f.get('p')).trim()});save();ren()}else toast('That name is already used')}
-function ru(i){S.users.splice(i,1);save();ren()}
+function la(ev,id){ev.preventDefault();const r=S.rows.find(x=>x.id==id),f=new FormData(ev.target);(r.log=r.log||[]).push({t:now(),type:f.get('t'),note:String(f.get('n')).trim(),by:WS.nm});r.touch=now();ren();lgm(id);toast('Activity logged')}
+const dleft=()=>Math.max(0,Math.ceil((WS.te-now())/864e5)),planTxt=()=>WS.status=='active'?(WS.plan||'Active')+' plan':WS.status=='canceled'?'Plan canceled':RO?'Trial ended':'Free trial: '+dleft()+' days left',lmsg=m=>{const p=$('#lm');if(p)p.textContent=m||''},back=()=>location.origin+location.pathname;
+function loginUI(m){const x=$('#lg');x.classList.add('on');const pw=`<form id="lf" onsubmit="pwAuth(event,'in')"><div class="fl" style="gap:10px"><label class="fl">Email<input id="le_" type="email" autocomplete="email" required></label><label class="fl">Password<input id="lp_" type="password" autocomplete="current-password" minlength="8" required></label></div><div class="row" style="margin-top:12px"><button class="b p" style="flex:1">Sign in</button><button type="button" class="b" style="flex:1" onclick="pwAuth(event,'up')">Create account</button></div></form>`;
+const c1=`<form onsubmit="sendCode(event)"><label class="fl">Email<input id="le_" type="email" autocomplete="email" required></label><button class="b p" style="width:100%;margin-top:12px">Email me a code</button></form>`,c2=`<form onsubmit="verifyCode(event)"><p class="note" style="color:#a1a1aa;margin-bottom:8px">Enter the code we sent to ${e(CE)}.</p><label class="fl">Code<input id="lc_" inputmode="numeric" autocomplete="one-time-code" required></label><div class="row" style="margin-top:12px"><button class="b p" style="flex:1">Verify</button><button type="button" class="b" style="flex:1" onclick="CE='';loginUI()">Change email</button></div></form>`;
+x.innerHTML=`<div class="lc"><div class="brand" style="margin-bottom:16px">${$('.brand svg').outerHTML}<b>Revenue</b></div><h2 style="font-size:18px;margin-bottom:12px">Sign in to your CRM</h2><button class="b gg" style="width:100%" onclick="gIn()">Continue with Google</button><p class="note" style="text-align:center;margin:12px 0;color:#a1a1aa">or</p><div class="row" role="group" aria-label="Sign-in method" style="margin-bottom:10px"><button class="b" aria-pressed="${LT=='pw'}" onclick="LT='pw';loginUI()">Password</button><button class="b" aria-pressed="${LT=='code'}" onclick="LT='code';loginUI()">Email code</button></div>${LT=='pw'?pw:CE?c2:c1}<p id="lm" role="alert" style="color:#fca5a5;min-height:20px;margin:8px 0 0">${e(m||'')}</p><p class="note" style="color:#a1a1aa;margin-top:8px">New here? Signing in creates your free 30-day trial.</p></div>`}
+async function gIn(){const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back()}});if(r.error)lmsg(r.error.message)}
+async function pwAuth(ev,m){ev.preventDefault();const f=$('#lf');if(!f.reportValidity())return;const em=$('#le_').value.trim(),p=$('#lp_').value;lmsg('');const r=m=='up'?await sb.auth.signUp({email:em,password:p,options:{emailRedirectTo:back()}}):await sb.auth.signInWithPassword({email:em,password:p});if(r.error)return lmsg(r.error.message);if(m=='up'&&!r.data.session)lmsg('Check your email to confirm your account, then sign in.')}
+async function sendCode(ev){ev.preventDefault();const em=$('#le_').value.trim();const r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:back()}});if(r.error)return lmsg(r.error.message);CE=em;loginUI('We sent you a code. It can take a minute.')}
+async function verifyCode(ev){ev.preventDefault();const r=await sb.auth.verifyOtp({email:CE,token:$('#lc_').value.trim(),type:'email'});if(r.error)lmsg('That code didn’t work. Check it or ask for a new one.')}
+function fatal(m){const x=$('#lg');x.classList.add('on');x.innerHTML=`<div class="lc"><h2 style="font-size:18px;margin-bottom:8px">Something went wrong</h2><p class="note" style="color:#d4d4d8;margin-bottom:12px">${e(m)}</p><div class="row"><button class="b p" onclick="location.reload()">Try again</button><button class="b" onclick="so()">Sign out</button></div></div>`}
+async function openWs(u){let id=null;const er=await sb.rpc('ensure_workspace');if(!er.error)id=er.data;else{const m=await sb.from('members').select('workspace_id').eq('user_id',u.id).limit(1).maybeSingle();id=m.data&&m.data.workspace_id}
+if(!id)return fatal('We couldn’t find your workspace. Please contact support.');
+const [w,l,a,s]=await Promise.all([sb.from('workspaces').select('*').eq('id',id).single(),sb.from('leads').select('*').eq('workspace_id',id).order('created_at',{ascending:false}),sb.from('activities').select('*').eq('workspace_id',id).order('created_at'),sb.from('settings').select('data').eq('workspace_id',id).maybeSingle()]);
+const bad=w.error||l.error||a.error;if(bad)return fatal('We couldn’t load your data. '+bad.message);
+const m=u.user_metadata||{};WS={id,uid:u.id,email:u.email,nm:m.full_name||m.name||(u.email||'').split('@')[0],name:w.data.name,status:w.data.plan_status,plan:w.data.plan,te:+new Date(w.data.trial_ends_at)};
+RO=WS.status=='active'||(WS.status=='trial'&&WS.te>now())?0:1;
+const sd=(s.data&&s.data.data)||{},lb=sd.labels||{};S.cols=BASE.map(c=>({...c,l:lb[c.k]||c.l})).concat(sd.custom||[]);S.cfg={...DEFCFG(),...(sd.cfg||{})};S.cfg.tpl={...TPL,...((sd.cfg||{}).tpl||{})};
+const by={};a.data.forEach(x=>(by[x.lead_id]=by[x.lead_id]||[]).push(x));S.rows=l.data.map(d=>fromDb(d,by[d.id]));
+SNAP={};S.rows.forEach(r=>SNAP[r.id]=JSON.stringify(toDb(r)));SSNAP=JSON.stringify(setj());
+$('#lg').classList.remove('on');go(S.view in V?S.view:'dash');popQ()}
+async function so(){cm();await sb.auth.signOut()}
+function acct(){md(`<h2>Account</h2><p class="note">${e(WS.email)}</p><p style="margin:8px 0">Workspace: <b>${e(WS.name)}</b><br>Plan: <b>${e(planTxt())}</b></p><form onsubmit="setPw(event)"><label class="fl">Set or change password<input id="np" type="password" minlength="8" required placeholder="At least 8 characters" autocomplete="new-password"></label><div class="row" style="margin-top:12px;justify-content:flex-end"><button type="button" class="b" onclick="cm()">Close</button><button class="b p">Save password</button></div></form><div class="row" style="margin-top:12px"><button class="b" onclick="so()">Sign out</button></div>`)}
+async function setPw(ev){ev.preventDefault();const r=await sb.auth.updateUser({password:$('#np').value});cm();toast(r.error?r.error.message:'Password saved')}
+function popQ(){if(!S.cfg.pop||RO)return;const q=queue().map(r=>r.id);if(q.length)setTimeout(()=>{if(WS&&!FU&&!$('#ov').classList.contains('on'))fup(q[0],null,q)},900)}
 function vAuto(){const c=S.cfg;$('#v-auto').innerHTML=`<div class="card" style="margin-bottom:14px"><h2>Automatic follow-up rules</h2><div class="fg">
 <label>Turn Yellow after (hours silent)<input type="number" min="1" value="${c.y}" oninput="c0('y',this.value)"></label><label>Turn Red after (hours silent)<input type="number" min="1" value="${c.r}" oninput="c0('r',this.value)"></label>
 <label>Default channel<select onchange="S.cfg.ch=this.value;save()">${Object.entries(CH).map(([k,l])=>`<option value="${k}"${c.ch==k?' selected':''}>${l}</option>`).join('')}</select></label><label>Email subject<input value="${e(c.subj)}" oninput="S.cfg.subj=this.value;save()"></label></div>
 <div class="row" style="margin-top:12px"><label class="row"><input type="checkbox" style="width:auto" ${c.pop?'checked':''} onchange="S.cfg.pop=this.checked;save()"> Open the follow-up round when I open Revenue</label><label class="row"><input type="checkbox" style="width:auto" ${c.wel?'checked':''} onchange="S.cfg.wel=this.checked;save()"> Pop up a welcome message for every new lead</label></div></div>
 <div class="card"><h2>Message templates</h2><p class="note">Use {name} and {owner}. Each one opens ready to send in WhatsApp, your email app or Instagram.</p>${[['welcome','Welcome message (new lead)'],['gentle','Gentle nudge (Yellow lead)'],['urgent','Urgent nudge (Red lead)']].map(([k,l])=>`<label class="fl" style="margin-top:10px">${l}<textarea oninput="S.cfg.tpl.${k}=this.value;save()">${e(c.tpl[k])}</textarea></label>`).join('')}</div>
-${tmv()}<p class="note" style="margin-top:12px">Sending takes one click: Revenue opens your own WhatsApp, email app or Instagram chat with the message filled in, then resets the lead’s timer. Fully hands-free sending needs a connected server.</p>`}
+<p class="note" style="margin-top:12px">Sending takes one click: Revenue opens your own WhatsApp, email app or Instagram chat with the message filled in, then resets the lead’s timer. Fully hands-free sending needs a connected server.</p>`}
 function c0(k,v){S.cfg[k]=Math.max(1,+v||1);save();chrome()}
 function vCap(){$('#v-cap').innerHTML=`<div class="card" style="max-width:560px"><h2>Lead capture form</h2><p class="note" style="margin-bottom:12px">Put this form on a website or link it from an Instagram or LinkedIn bio. Every submission lands in the sheet as a New Lead and opens a welcome message.</p><form onsubmit="sl(event,'')"><div class="fg">${ff(null)}</div><div class="row" style="margin-top:14px"><button class="b p">Submit lead</button></div></form></div>`}
 const AL={hrs:/silent|hours|last.?(touch|contact)/i,phone:/phone|whats|mobile|cell|tel/i,email:/mail/i,ig:/insta|^ig$/i,owner:/owner|rep\b|agent|assign|member|staff/i,source:/source|channel|origin/i,stage:/stage|status/i,comm:/comm/i,value:/value|amount|price|deal|revenue/i,name:/name|contact|lead|business|company|client/i};
-function mx(a){if(!canWrite())return;a=a.filter(r=>r.some(c=>String(c).trim()));if(!a.length)return toast('Nothing to import');let nc=0,n=0;
+function mx(a){a=a.filter(r=>r.some(c=>String(c).trim()));if(!a.length)return toast('Nothing to import');let nc=0,n=0;
 const mh=h=>{h=String(h).trim();if(/comm/i.test(h)&&/amount|\$|usd/i.test(h))return'skip';return Object.keys(AL).find(k=>AL[k].test(h))},hd=a[0].map(mh),hasH=hd.some(Boolean);let body=a,cols;
 if(hasH){body=a.slice(1);const used=new Set();cols=a[0].map((h,i)=>{let k=hd[i];if(k&&!used.has(k)){used.add(k);return k}const l=String(h).trim()||'Column '+(i+1),x=S.cols.find(c=>c.l.toLowerCase()==l.toLowerCase()&&c.t=='text');if(x)return x.k;const c={k:'c_'+uid(),l,t:'text'};S.cols.push(c);nc++;return c.k})}else cols=['name','phone','email','owner','source','stage','value'];
-const add=[];body.forEach(r=>{const o={id:uid(),log:[],created:now(),name:'',owner:S.me?.name||'Owner',phone:'',email:'',ig:'',source:'Excel import',stage:'New Lead',value:0,comm:15,touch:now()};
+const add=[];body.forEach(r=>{const o={id:uid(),log:[],created:now(),name:'',owner:'Unassigned',phone:'',email:'',ig:'',source:'Excel import',stage:'New Lead',value:0,comm:15,touch:now()};
 cols.forEach((k,i)=>{const v=String(r[i]??'').trim();if(!v||k=='skip')return;
 if(k=='stage')o.stage=ST.find(s=>s.toLowerCase()==v.toLowerCase())||(/won|close/i.test(v)?'Closed Won':/lost/i.test(v)?'Lost':/quot|propos/i.test(v)?'Quoted':/contact/i.test(v)?'Contacted':'New Lead');
 else if(k=='value'||k=='comm')o[k]=parseFloat(v.replace(/[^0-9.\-]/g,''))||0;else if(k=='hrs')o.touch=now()-(parseFloat(v)||0)*H;else o[k]=v});
-if(!own())o.owner=S.me.name;if(o.name||o.phone||o.email){add.push(o);n++}});
+if(o.name||o.phone||o.email){add.push(o);n++}});
 S.rows=[...add,...S.rows];toast(`Imported ${n} lead${n==1?'':'s'}${nc?` and ${nc} new column${nc==1?'':'s'}`:''}`);S.view=='sheet'?ren():go('sheet')}
 function tsv(t){t=t.replace(/\r/g,'').trim();const d=t.includes('\t')?'\t':',';mx(t.split('\n').map(l=>l.split(d).map(c=>c.replace(/^"|"$/g,''))))}
 function pm(){md(`<h2>Paste from Excel</h2><p class="note" style="margin-bottom:8px">Copy cells in Excel or Google Sheets (include the header row), paste below, then press Import.</p><textarea id="pt" style="min-height:180px" placeholder="Name, Phone, Email, Owner, Stage, Value…"></textarea><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="b" onclick="cm()">Cancel</button><button class="b p" onclick="pi()">Import</button></div>`)}
@@ -409,25 +244,6 @@ const d=window.claude?await claude.use('downloads'):null;if(d){const buf=XLSX.wr
 document.addEventListener('paste',ev=>{if(ev.target.closest&&ev.target.closest('input,textarea,[contenteditable]'))return;const t=ev.clipboardData?ev.clipboardData.getData('text'):'';if(/\t|\n/.test(t.trim())){ev.preventDefault();tsv(t)}});
 document.addEventListener('dragover',ev=>ev.preventDefault());document.addEventListener('drop',ev=>{const f=ev.dataTransfer&&ev.dataTransfer.files[0];if(f){ev.preventDefault();imp(f)}});
 document.addEventListener('keydown',ev=>{if(ev.key=='Escape')cm();if(ev.key=='Enter'&&ev.target.classList&&ev.target.classList.contains('ce')){ev.preventDefault();ev.target.blur()}});
-
-S=load();
-(async function initAuth(){
-  showLogin();
-  if(sb){
-    const {data:{session}}=await sb.auth.getSession();
-    if(session&&session.user){
-      await handleAuthedUser(session.user);
-      return;
-    }
-    sb.auth.onAuthStateChange(async(event,sess)=>{
-      if(sess&&sess.user&&(!S.me||S.me.id!==sess.user.id)){
-        await handleAuthedUser(sess.user);
-      }else if(!sess&&S.me){
-        S.me=null;S.workspace=null;save();showLogin();
-      }
-    });
-  }
-  if(S.me){go(S.view in V?S.view:'dash');popQ()}
-})();
-setInterval(()=>{const a=document.activeElement;if(S.me&&!$('#ov').classList.contains('on')&&!(a&&(a.classList.contains('ce')||/INPUT|TEXTAREA|SELECT/.test(a.tagName))))ren()},30000);
+sb.auth.onAuthStateChange((ev,ss)=>{setTimeout(()=>{if(ss&&ss.user){if((!WS||WS.uid!=ss.user.id)&&!OPENING){OPENING=1;openWs(ss.user).finally(()=>OPENING=0)}}else{WS=null;S.rows=[];loginUI()}},0)});
+setInterval(()=>{const a=document.activeElement;if(WS&&!$('#ov').classList.contains('on')&&!(a&&(a.classList.contains('ce')||/INPUT|TEXTAREA|SELECT/.test(a.tagName))))ren()},30000);
 </script></body></html>
